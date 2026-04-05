@@ -24,7 +24,7 @@ export function LayerToggles({ activeLayers, onToggle }: Props) {
       padding: '12px 14px',
       backdropFilter: 'blur(12px)',
       zIndex: 100,
-      fontFamily: "'Segoe UI', system-ui, sans-serif",
+      fontFamily: "'Inter', 'Segoe UI', system-ui, sans-serif",
     }}>
       <div style={{ fontSize: 11, color: '#5878a0', fontWeight: 600, marginBottom: 8, letterSpacing: 0.5 }}>
         LAYERS

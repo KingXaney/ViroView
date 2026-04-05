@@ -7,7 +7,7 @@ export class LungsOrgan {
   private leftBronchus: THREE.Mesh;
   private rightBronchus: THREE.Mesh;
   private group: THREE.Group;
-  private baseColor = new THREE.Color(0xee8888);
+  private baseColor = new THREE.Color(0xff9999);
   private inflameColor = new THREE.Color(0xcc1111);
 
   constructor() {
@@ -16,8 +16,10 @@ export class LungsOrgan {
     const airwayMat = new THREE.MeshPhongMaterial({
       color: 0xffccbb,
       transparent: true,
-      opacity: 0.85,
+      opacity: 0.92,
       shininess: 40,
+      emissive: 0xff9988,
+      emissiveIntensity: 0.15,
     });
 
     // Trachea
@@ -41,10 +43,12 @@ export class LungsOrgan {
     // Lungs
     const lungGeo = new THREE.SphereGeometry(0.5, 16, 16);
     const lungMat = new THREE.MeshPhongMaterial({
-      color: 0xee8888,
+      color: 0xff9999,
       transparent: true,
-      opacity: 0.78,
-      shininess: 20,
+      opacity: 0.92,
+      shininess: 35,
+      emissive: 0xff6666,
+      emissiveIntensity: 0.2,
     });
 
     this.leftLung = new THREE.Mesh(lungGeo, lungMat.clone());
@@ -67,15 +71,15 @@ export class LungsOrgan {
     for (const lung of [this.leftLung, this.rightLung]) {
       const mat = lung.material as THREE.MeshPhongMaterial;
       mat.color.copy(color);
-      mat.opacity = 0.65 + t * 0.25;
+      mat.opacity = 0.88 + t * 0.1;
     }
   }
 
   setGlow(intensity: number, color: number) {
     for (const lung of [this.leftLung, this.rightLung]) {
       const mat = lung.material as THREE.MeshPhongMaterial;
-      mat.emissive.setHex(color);
-      mat.emissiveIntensity = intensity * 0.4;
+      mat.emissive.setHex(intensity > 0.05 ? color : 0xff6666);
+      mat.emissiveIntensity = Math.max(0.2, intensity * 0.4);
     }
   }
 
@@ -83,7 +87,7 @@ export class LungsOrgan {
     level = THREE.MathUtils.clamp(level, 0, 1);
     for (const lung of [this.leftLung, this.rightLung]) {
       const mat = lung.material as THREE.MeshPhongMaterial;
-      mat.opacity = 0.78 - level * 0.2;
+      mat.opacity = 0.92 - level * 0.15;
     }
   }
 

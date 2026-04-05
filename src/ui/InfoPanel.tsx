@@ -53,7 +53,7 @@ export function InfoPanel({
       borderRadius: 14,
       padding: '16px 20px',
       color: '#ccd6f0',
-      fontFamily: "'Segoe UI', system-ui, sans-serif",
+      fontFamily: "'Inter', 'Segoe UI', system-ui, sans-serif",
       fontSize: 13,
       width: 280,
       maxHeight: 'calc(100vh - 180px)',

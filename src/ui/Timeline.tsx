@@ -24,7 +24,7 @@ const panelStyle: React.CSSProperties = {
   padding: '14px 20px',
   backdropFilter: 'blur(12px)',
   zIndex: 100,
-  fontFamily: "'Segoe UI', system-ui, sans-serif",
+  fontFamily: "'Inter', 'Segoe UI', system-ui, sans-serif",
   minWidth: 600,
   maxWidth: '90vw',
 };

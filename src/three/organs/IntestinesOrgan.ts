@@ -4,8 +4,8 @@ export class IntestinesOrgan {
   private coilMesh: THREE.Mesh;
   private outerMesh: THREE.Mesh;
   private group: THREE.Group;
-  private baseColor = new THREE.Color(0xddaa88);
-  private inflameColor = new THREE.Color(0xee4422);
+  private baseColor = new THREE.Color(0xffcc99);
+  private inflameColor = new THREE.Color(0xff5533);
 
   constructor() {
     this.group = new THREE.Group();
@@ -27,10 +27,12 @@ export class IntestinesOrgan {
     const coilCurve = new THREE.CatmullRomCurve3(coilPoints);
     const coilGeo = new THREE.TubeGeometry(coilCurve, 60, 0.035, 6, false);
     const intestineMat = new THREE.MeshPhongMaterial({
-      color: 0xddaa88,
+      color: 0xffcc99,
       transparent: true,
-      opacity: 0.78,
-      shininess: 20,
+      opacity: 0.92,
+      shininess: 30,
+      emissive: 0xcc8855,
+      emissiveIntensity: 0.25,
     });
     this.coilMesh = new THREE.Mesh(coilGeo, intestineMat.clone());
     this.group.add(this.coilMesh);
@@ -59,15 +61,15 @@ export class IntestinesOrgan {
     for (const mesh of [this.coilMesh, this.outerMesh]) {
       const mat = mesh.material as THREE.MeshPhongMaterial;
       mat.color.copy(color);
-      mat.opacity = 0.7 + t * 0.25;
+      mat.opacity = 0.88 + t * 0.1;
     }
   }
 
   setGlow(intensity: number, color: number) {
     for (const mesh of [this.coilMesh, this.outerMesh]) {
       const mat = mesh.material as THREE.MeshPhongMaterial;
-      mat.emissive.setHex(color);
-      mat.emissiveIntensity = intensity * 0.4;
+      mat.emissive.setHex(intensity > 0.05 ? color : 0xcc8855);
+      mat.emissiveIntensity = Math.max(0.25, intensity * 0.4);
     }
   }
 
@@ -75,7 +77,7 @@ export class IntestinesOrgan {
     level = THREE.MathUtils.clamp(level, 0, 1);
     for (const mesh of [this.coilMesh, this.outerMesh]) {
       const mat = mesh.material as THREE.MeshPhongMaterial;
-      mat.opacity = 0.78 - level * 0.2;
+      mat.opacity = 0.92 - level * 0.15;
     }
   }
 

@@ -9,16 +9,16 @@ export class HumanBodyModel {
     const bodyMat = new THREE.MeshPhongMaterial({
       color: 0x88aacc,
       transparent: true,
-      opacity: 0.08,
+      opacity: 0.12,
       shininess: 10,
       depthWrite: false,
     });
 
     const wireMat = new THREE.MeshBasicMaterial({
-      color: 0x4466aa,
+      color: 0x5577bb,
       wireframe: true,
       transparent: true,
-      opacity: 0.06,
+      opacity: 0.1,
     });
 
     // Torso

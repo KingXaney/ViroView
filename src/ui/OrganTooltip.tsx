@@ -24,7 +24,7 @@ export function OrganTooltip({ organId, x, y }: Props) {
       backdropFilter: 'blur(8px)',
       zIndex: 200,
       pointerEvents: 'none',
-      fontFamily: "'Segoe UI', system-ui, sans-serif",
+      fontFamily: "'Inter', 'Segoe UI', system-ui, sans-serif",
       whiteSpace: 'nowrap',
     }}>
       <div style={{ fontSize: 13, color: '#e0eaff', fontWeight: 600 }}>

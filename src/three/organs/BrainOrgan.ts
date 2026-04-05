@@ -5,17 +5,19 @@ export class BrainOrgan {
   private rightHemi: THREE.Mesh;
   private stem: THREE.Mesh;
   private group: THREE.Group;
-  private baseColor = new THREE.Color(0xddaaaa);
+  private baseColor = new THREE.Color(0xffcccc);
   private inflameColor = new THREE.Color(0xff6644);
 
   constructor() {
     this.group = new THREE.Group();
 
     const brainMat = new THREE.MeshPhongMaterial({
-      color: 0xddaaaa,
+      color: 0xffcccc,
       transparent: true,
-      opacity: 0.8,
-      shininess: 15,
+      opacity: 0.93,
+      shininess: 30,
+      emissive: 0xdd8888,
+      emissiveIntensity: 0.25,
     });
 
     // Left hemisphere
@@ -33,9 +35,9 @@ export class BrainOrgan {
 
     // Wrinkle overlay (torus rings for texture)
     const wrinkleMat = new THREE.MeshBasicMaterial({
-      color: 0xcc9999,
+      color: 0xffbbbb,
       transparent: true,
-      opacity: 0.2,
+      opacity: 0.35,
       wireframe: true,
     });
     for (let i = 0; i < 3; i++) {
@@ -62,15 +64,15 @@ export class BrainOrgan {
     for (const mesh of [this.leftHemi, this.rightHemi]) {
       const mat = mesh.material as THREE.MeshPhongMaterial;
       mat.color.copy(color);
-      mat.opacity = 0.75 + t * 0.2;
+      mat.opacity = 0.9 + t * 0.08;
     }
   }
 
   setGlow(intensity: number, color: number) {
     for (const mesh of [this.leftHemi, this.rightHemi]) {
       const mat = mesh.material as THREE.MeshPhongMaterial;
-      mat.emissive.setHex(color);
-      mat.emissiveIntensity = intensity * 0.4;
+      mat.emissive.setHex(intensity > 0.05 ? color : 0xdd8888);
+      mat.emissiveIntensity = Math.max(0.25, intensity * 0.4);
     }
   }
 
@@ -78,7 +80,7 @@ export class BrainOrgan {
     level = THREE.MathUtils.clamp(level, 0, 1);
     for (const mesh of [this.leftHemi, this.rightHemi]) {
       const mat = mesh.material as THREE.MeshPhongMaterial;
-      mat.opacity = 0.8 - level * 0.2;
+      mat.opacity = 0.93 - level * 0.15;
     }
   }
 

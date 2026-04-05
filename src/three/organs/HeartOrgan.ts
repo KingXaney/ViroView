@@ -4,16 +4,18 @@ export class HeartOrgan {
   private body: THREE.Mesh;
   private aorta: THREE.Mesh;
   private group: THREE.Group;
-  private baseColor = new THREE.Color(0xcc3333);
+  private baseColor = new THREE.Color(0xff4444);
   private inflameColor = new THREE.Color(0xff1111);
   constructor() {
     this.group = new THREE.Group();
 
     const heartMat = new THREE.MeshPhongMaterial({
-      color: 0xcc3333,
+      color: 0xff4444,
       transparent: true,
-      opacity: 0.82,
-      shininess: 30,
+      opacity: 0.95,
+      shininess: 40,
+      emissive: 0xcc2222,
+      emissiveIntensity: 0.25,
     });
 
     // Main heart body - slightly pointed sphere
@@ -26,10 +28,12 @@ export class HeartOrgan {
     // Aorta
     const aortaGeo = new THREE.CylinderGeometry(0.06, 0.08, 0.35, 8);
     const aortaMat = new THREE.MeshPhongMaterial({
-      color: 0xbb4444,
+      color: 0xdd5555,
       transparent: true,
-      opacity: 0.8,
-      shininess: 25,
+      opacity: 0.9,
+      shininess: 30,
+      emissive: 0xaa3333,
+      emissiveIntensity: 0.15,
     });
     this.aorta = new THREE.Mesh(aortaGeo, aortaMat);
     this.aorta.position.set(0.05, 0.25, 0);
@@ -58,19 +62,19 @@ export class HeartOrgan {
     color.lerpColors(this.baseColor, this.inflameColor, t);
     const mat = this.body.material as THREE.MeshPhongMaterial;
     mat.color.copy(color);
-    mat.opacity = 0.75 + t * 0.2;
+    mat.opacity = 0.9 + t * 0.08;
   }
 
   setGlow(intensity: number, color: number) {
     const mat = this.body.material as THREE.MeshPhongMaterial;
-    mat.emissive.setHex(color);
-    mat.emissiveIntensity = intensity * 0.4;
+    mat.emissive.setHex(intensity > 0.05 ? color : 0xcc2222);
+    mat.emissiveIntensity = Math.max(0.25, intensity * 0.4);
   }
 
   setDamage(level: number) {
     level = THREE.MathUtils.clamp(level, 0, 1);
     const mat = this.body.material as THREE.MeshPhongMaterial;
-    mat.opacity = 0.82 - level * 0.2;
+    mat.opacity = 0.95 - level * 0.15;
   }
 
   setVisible(visible: boolean) {

@@ -4,17 +4,19 @@ export class KidneysOrgan {
   private leftKidney: THREE.Mesh;
   private rightKidney: THREE.Mesh;
   private group: THREE.Group;
-  private baseColor = new THREE.Color(0xbb5544);
-  private inflameColor = new THREE.Color(0xee2222);
+  private baseColor = new THREE.Color(0xee7755);
+  private inflameColor = new THREE.Color(0xff3322);
 
   constructor() {
     this.group = new THREE.Group();
 
     const kidneyMat = new THREE.MeshPhongMaterial({
-      color: 0xbb5544,
+      color: 0xee7755,
       transparent: true,
-      opacity: 0.8,
-      shininess: 25,
+      opacity: 0.93,
+      shininess: 35,
+      emissive: 0xbb4433,
+      emissiveIntensity: 0.25,
     });
 
     // Bean-shaped kidneys using scaled spheres
@@ -33,9 +35,11 @@ export class KidneysOrgan {
     // Ureters (small tubes going down)
     const ureterGeo = new THREE.CylinderGeometry(0.02, 0.02, 0.3, 6);
     const ureterMat = new THREE.MeshPhongMaterial({
-      color: 0xcc7766,
+      color: 0xee9977,
       transparent: true,
-      opacity: 0.6,
+      opacity: 0.8,
+      emissive: 0xaa5544,
+      emissiveIntensity: 0.15,
     });
     const leftUreter = new THREE.Mesh(ureterGeo, ureterMat);
     leftUreter.position.set(-0.55, -0.25, -0.1);
@@ -55,15 +59,15 @@ export class KidneysOrgan {
     for (const mesh of [this.leftKidney, this.rightKidney]) {
       const mat = mesh.material as THREE.MeshPhongMaterial;
       mat.color.copy(color);
-      mat.opacity = 0.75 + t * 0.2;
+      mat.opacity = 0.9 + t * 0.08;
     }
   }
 
   setGlow(intensity: number, color: number) {
     for (const mesh of [this.leftKidney, this.rightKidney]) {
       const mat = mesh.material as THREE.MeshPhongMaterial;
-      mat.emissive.setHex(color);
-      mat.emissiveIntensity = intensity * 0.4;
+      mat.emissive.setHex(intensity > 0.05 ? color : 0xbb4433);
+      mat.emissiveIntensity = Math.max(0.25, intensity * 0.4);
     }
   }
 
@@ -71,7 +75,7 @@ export class KidneysOrgan {
     level = THREE.MathUtils.clamp(level, 0, 1);
     for (const mesh of [this.leftKidney, this.rightKidney]) {
       const mat = mesh.material as THREE.MeshPhongMaterial;
-      mat.opacity = 0.8 - level * 0.2;
+      mat.opacity = 0.93 - level * 0.15;
     }
   }
 

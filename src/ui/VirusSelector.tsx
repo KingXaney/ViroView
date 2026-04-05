@@ -19,7 +19,7 @@ const panelStyle: React.CSSProperties = {
   padding: '8px 12px',
   backdropFilter: 'blur(12px)',
   zIndex: 100,
-  fontFamily: "'Segoe UI', system-ui, sans-serif",
+  fontFamily: "'Inter', 'Segoe UI', system-ui, sans-serif",
 };
 
 export function VirusSelector({ selected, onSelect }: Props) {

@@ -4,17 +4,19 @@ export class LiverOrgan {
   private mainLobe: THREE.Mesh;
   private smallLobe: THREE.Mesh;
   private group: THREE.Group;
-  private baseColor = new THREE.Color(0x884433);
-  private inflameColor = new THREE.Color(0xcc2211);
+  private baseColor = new THREE.Color(0xcc6644);
+  private inflameColor = new THREE.Color(0xee3311);
 
   constructor() {
     this.group = new THREE.Group();
 
     const liverMat = new THREE.MeshPhongMaterial({
-      color: 0x884433,
+      color: 0xcc6644,
       transparent: true,
-      opacity: 0.8,
-      shininess: 25,
+      opacity: 0.93,
+      shininess: 35,
+      emissive: 0x994422,
+      emissiveIntensity: 0.25,
     });
 
     // Right lobe (larger)
@@ -41,15 +43,15 @@ export class LiverOrgan {
     for (const mesh of [this.mainLobe, this.smallLobe]) {
       const mat = mesh.material as THREE.MeshPhongMaterial;
       mat.color.copy(color);
-      mat.opacity = 0.75 + t * 0.2;
+      mat.opacity = 0.9 + t * 0.08;
     }
   }
 
   setGlow(intensity: number, color: number) {
     for (const mesh of [this.mainLobe, this.smallLobe]) {
       const mat = mesh.material as THREE.MeshPhongMaterial;
-      mat.emissive.setHex(color);
-      mat.emissiveIntensity = intensity * 0.4;
+      mat.emissive.setHex(intensity > 0.05 ? color : 0x994422);
+      mat.emissiveIntensity = Math.max(0.25, intensity * 0.4);
     }
   }
 
@@ -57,7 +59,7 @@ export class LiverOrgan {
     level = THREE.MathUtils.clamp(level, 0, 1);
     for (const mesh of [this.mainLobe, this.smallLobe]) {
       const mat = mesh.material as THREE.MeshPhongMaterial;
-      mat.opacity = 0.8 - level * 0.25;
+      mat.opacity = 0.93 - level * 0.15;
     }
   }
 

@@ -1,121 +1,148 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
-import './App.css'
+import { useState, useCallback } from 'react';
+import { LandingPage } from './ui/LandingPage';
+import { BodyScene } from './three/BodyScene';
+import { VirusSelector } from './ui/VirusSelector';
+import { Timeline } from './ui/Timeline';
+import { InfoPanel } from './ui/InfoPanel';
+import { LayerToggles } from './ui/LayerToggles';
+import { OrganTooltip } from './ui/OrganTooltip';
+import { useSimulationState } from './state/useSimulationState';
+import type { OrganId, VirusId } from './types';
+import './App.css';
+
+type AppView = 'landing' | 'simulation';
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [view, setView] = useState<AppView>('landing');
+  const [hoveredOrgan, setHoveredOrgan] = useState<OrganId | null>(null);
+  const [hoverPos, setHoverPos] = useState({ x: 0, y: 0 });
+  const [showHint, setShowHint] = useState(true);
 
+  const sim = useSimulationState();
+
+  const handleStart = useCallback(() => {
+    setView('simulation');
+    // Hide the interaction hint after 6s
+    setTimeout(() => setShowHint(false), 6000);
+  }, []);
+
+  const handleBackToLanding = useCallback(() => {
+    setView('landing');
+  }, []);
+
+  const handleOrganClick = useCallback((organId: OrganId | null) => {
+    sim.setFocusedOrgan(organId);
+  }, [sim]);
+
+  const handleOrganHover = useCallback((organId: OrganId | null, x: number, y: number) => {
+    setHoveredOrgan(organId);
+    setHoverPos({ x, y });
+  }, []);
+
+  const handleVirusSelect = useCallback((id: VirusId) => {
+    sim.setSelectedVirus(id);
+  }, [sim]);
+
+  // Landing page
+  if (view === 'landing') {
+    return (
+      <div className="app landing-enter">
+        <LandingPage onStart={handleStart} />
+      </div>
+    );
+  }
+
+  // Simulation view
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
+    <div className="app scene-enter">
+      {/* Full-viewport 3D scene */}
+      <div className="scene-container">
+        <BodyScene
+          stageRef={sim.stageRef}
+          progressRef={sim.progressRef}
+          virusRef={sim.virusRef}
+          playingRef={sim.playingRef}
+          speedRef={sim.speedRef}
+          layersRef={sim.layersRef}
+          computeOrganEffects={sim.computeOrganEffects}
+          computeTotalViralLoad={sim.computeTotalViralLoad}
+          computeImmuneActivity={sim.computeImmuneActivity}
+          setStageProgress={sim.setStageProgress}
+          setCurrentStage={sim.setCurrentStage}
+          onOrganClick={handleOrganClick}
+          onOrganHover={handleOrganHover}
+          focusedOrgan={sim.focusedOrgan}
+        />
+      </div>
+
+      {/* Logo watermark */}
+      <div className="logo-watermark">
         <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
+          <div className="logo-text">ViroView</div>
+          <div className="logo-sub">Virus Visualization</div>
         </div>
-        <button
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+      </div>
 
-      <div className="ticks"></div>
+      {/* UI Controls Overlay */}
+      <div className="controls-overlay">
+        {/* Virus selector (top center) */}
+        <VirusSelector
+          selected={sim.selectedVirus}
+          onSelect={handleVirusSelect}
+        />
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
+        {/* Layer toggles (top left, below logo) */}
+        <LayerToggles
+          activeLayers={sim.activeLayers}
+          onToggle={sim.toggleLayer}
+        />
+
+        {/* Info panel (right side) */}
+        <InfoPanel
+          virus={sim.virus}
+          currentStage={sim.currentStage}
+          stageProgress={sim.stageProgress}
+          showScientific={sim.showScientific}
+          onToggleScientific={() => sim.setShowScientific(!sim.showScientific)}
+          focusedOrgan={sim.focusedOrgan}
+          computeOrganEffects={sim.computeOrganEffects}
+        />
+
+        {/* Timeline (bottom center) */}
+        <Timeline
+          virus={sim.virus}
+          currentStage={sim.currentStage}
+          stageProgress={sim.stageProgress}
+          isPlaying={sim.isPlaying}
+          playbackSpeed={sim.playbackSpeed}
+          currentDay={sim.currentDay}
+          totalDays={sim.totalDays}
+          onTogglePlay={sim.togglePlayback}
+          onSetSpeed={sim.setPlaybackSpeed}
+          onJumpToStage={sim.jumpToStage}
+        />
+
+        {/* Organ hover tooltip */}
+        <OrganTooltip
+          organId={hoveredOrgan}
+          x={hoverPos.x}
+          y={hoverPos.y}
+        />
+      </div>
+
+      {/* Interaction hint (fades out) */}
+      {showHint && (
+        <div className="help-hint">
+          🖱️ Drag to rotate &nbsp;·&nbsp; Scroll to zoom &nbsp;·&nbsp; Click organs to explore
         </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+      )}
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+      {/* Back button */}
+      <button className="back-button" onClick={handleBackToLanding}>
+        ← Back
+      </button>
+    </div>
+  );
 }
 
-export default App
+export default App;
